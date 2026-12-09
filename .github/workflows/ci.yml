@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON
+        run: for f in qpm.json qpm.shared.json mod.template.json; do jq empty "$f" || exit 1; done
+      - name: Shellcheck
+        run: shellcheck scripts/*.sh
+
+  build:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+
+      - name: QPM restore
+        uses: Fernthedev/qpm-action@v1
+        with:
+          workflow_token: ${{ secrets.GITHUB_TOKEN }}
+          restore: true
+          cache: true
+
+      - name: Install NDK
+        run: qpm ndk resolve -d
+
+      - name: Build
+        run: qpm s build
+
+      - name: Check Qounters++ / MetaCore symbols resolve
+        run: |
+          NM="$(cat ndkpath.txt)/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          for lib in vendor/libs/*.so extern/libs/*.so; do "$NM" -D --defined-only "$lib" | awk '{print $3}'; done | sort -u > defined.txt
+          missing=$("$NM" -D --undefined-only build/libqounters-qounts.so | awk '{print $2}' \
+            | grep -E 'Qounters|MetaCore|BSML|WebUtils' | sort -u | comm -23 - defined.txt)
+          if [ -n "$missing" ]; then echo "Unresolved symbols:"; echo "$missing"; exit 1; fi
+
+      - name: Package QMOD
+        run: qpm qmod manifest && qpm qmod zip
