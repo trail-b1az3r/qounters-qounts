@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
+  "version": "0.1.0",
+  "sharedDir": "shared",
+  "dependenciesDir": "extern",
+  "info": {
+    "name": "Qounters Qounts",
+    "id": "qounters-qounts",
+    "version": "0.1.0",
+    "url": "https://github.com/trail-b1az3r/qounters-qounts",
+    "additionalData": {
+      "overrideSoName": "libqounters-qounts.so",
+      "cmake": true
+    }
+  },
+  "workspace": {
+    "scripts": {
+      "build": ["bash ./scripts/build.sh"],
+      "qmod": ["bash ./scripts/build.sh", "qpm qmod manifest", "qpm qmod zip"]
+    },
+    "ndk": "^27.3.13750724",
+    "qmodIncludeDirs": ["./build", "./extern/libs"],
+    "qmodIncludeFiles": [],
+    "qmodOutput": "./QountersQounts.qmod"
+  },
+  "dependencies": [
+    { "id": "beatsaber-hook", "versionRange": "^6.4.2", "additionalData": {} },
+    { "id": "bs-cordl", "versionRange": "^4008.0.0", "additionalData": {} },
+    { "id": "paper2_scotland2", "versionRange": "^4.6.4", "additionalData": {} },
+    { "id": "scotland2", "versionRange": "^0.1.6", "additionalData": { "includeQmod": false } },
+    { "id": "custom-types", "versionRange": "^0.18.3", "additionalData": {} },
+    { "id": "rapidjson-macros", "versionRange": "^2.1.0", "additionalData": {} },
+    { "id": "config-utils", "versionRange": "^2.0.3", "additionalData": {} },
+    { "id": "bsml", "versionRange": "^0.4.55", "additionalData": {} },
+    { "id": "metacore", "versionRange": "^1.6.3", "additionalData": {} },
+    { "id": "web-utils", "versionRange": "^0.6.8", "additionalData": {} }
+  ]
+}
