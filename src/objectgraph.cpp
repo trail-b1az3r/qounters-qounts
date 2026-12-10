@@ -13,6 +13,7 @@
 #include "UnityEngine/GameObject.hpp"
 #include "UnityEngine/Material.hpp"
 #include "UnityEngine/Object.hpp"
+#include "UnityEngine/Resources.hpp"
 #include "UnityEngine/RectTransform.hpp"
 #include "bsml/shared/BSML-Lite.hpp"
 #include "bsml/shared/Helpers/utilities.hpp"
@@ -54,12 +55,20 @@ namespace {
         float length = 0;
     } data;
 
-    std::map<ObjectGraphGraphic*, Options> instances;
+    // keyed by instance id, never by pointer: preview objects are destroyed and garbage collected under us
+    std::map<int, Options> instances;
+    bool graphCreated = false;
+    std::string pendingKey;
 
     void RefreshAll() {
-        std::erase_if(instances, [](auto& pair) { return !UnityW<ObjectGraphGraphic>(pair.first); });
-        for (auto& [graph, _] : instances)
+        std::set<int> live;
+        for (auto graph : Resources::FindObjectsOfTypeAll<ObjectGraphGraphic*>()) {
+            if (!graph || !graph->m_CachedPtr.m_value)
+                continue;
+            live.insert(graph->GetInstanceID());
             graph->SetVerticesDirty();
+        }
+        std::erase_if(instances, [&live](auto& pair) { return !live.contains(pair.first); });
     }
 
     template <class T>
@@ -109,12 +118,21 @@ namespace {
     }
 
     void LoadCurrent() {
+        if (!graphCreated)
+            return;
         auto key = CurrentKey();
         if (key.empty() || key == data.key)
             return;
         if (Qounters::API::InSettings()) {
-            MetaCore::Songs::GetBeatmapData(MetaCore::Songs::GetSelectedKey(), [key](IReadonlyBeatmapData* beatmap) {
-                if (beatmap)
+            auto selected = MetaCore::Songs::GetSelectedKey();
+            // one request per map, and only for maps the game can actually find
+            if (key == pendingKey || !MetaCore::Songs::FindLevel(selected))
+                return;
+            pendingKey = key;
+            MetaCore::Songs::GetBeatmapData(selected, [key](IReadonlyBeatmapData* beatmap) {
+                if (pendingKey == key)
+                    pendingKey.clear();
+                if (beatmap && CurrentKey() == key)
                     Load(key, beatmap);
             });
             return;
@@ -174,7 +192,7 @@ namespace {
 
 void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
     vh->Clear();
-    auto found = instances.find(this);
+    auto found = instances.find(GetInstanceID());
     if (found == instances.end() || data.length <= 0)
         return;
     auto& opts = found->second;
@@ -227,6 +245,7 @@ void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
 
 namespace {
     Graphic* Create(GameObject* parent, UnparsedJSON unparsed) {
+        graphCreated = true;
         auto object = GameObject::New_ctor("QountersQountsObjectGraph");
         object->transform->SetParent(parent->transform, false);
         auto graph = object->AddComponent<ObjectGraphGraphic*>();
@@ -240,7 +259,7 @@ namespace {
     void Update(Graphic* graphic, UnparsedJSON unparsed) {
         auto graph = (ObjectGraphGraphic*) graphic;
         auto opts = unparsed.Parse<Options>();
-        instances[graph] = opts;
+        instances[graph->GetInstanceID()] = opts;
         graph->rectTransform->sizeDelta = {opts.Width, opts.Height};
         graph->SetVerticesDirty();
     }
@@ -329,12 +348,10 @@ ON_EVENT(MetaCore::Events::MapStarted) {
 }
 // the graph may be created before the map's data is available, so keep checking until it is
 ON_EVENT(MetaCore::Events::SlowUpdate) {
-    if (!instances.empty())
-        LoadCurrent();
+    LoadCurrent();
 }
 ON_EVENT(MetaCore::Events::MapSelected) {
-    if (Qounters::API::InSettings())
-        LoadCurrent();
+    LoadCurrent();
 }
 
 void ObjectGraph::Register() {
