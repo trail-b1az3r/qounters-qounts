@@ -11,8 +11,11 @@
 #include "System/Collections/Generic/LinkedList_1.hpp"
 #include "UnityEngine/Color32.hpp"
 #include "UnityEngine/GameObject.hpp"
+#include "UnityEngine/Material.hpp"
+#include "UnityEngine/Object.hpp"
 #include "UnityEngine/RectTransform.hpp"
 #include "bsml/shared/BSML-Lite.hpp"
+#include "bsml/shared/Helpers/utilities.hpp"
 #include "main.hpp"
 #include "metacore/shared/events.hpp"
 #include "metacore/shared/internals.hpp"
@@ -61,7 +64,8 @@ namespace {
 
     template <class T>
     System::Collections::Generic::LinkedList_1<BeatmapDataItem*>* GetItems(BeatmapData* beatmap) {
-        return beatmap->_beatmapDataItemsPerTypeAndId->GetList(csTypeOf(T), 0)->items;
+        auto list = beatmap->_beatmapDataItemsPerTypeAndId->GetList(csTypeOf(T), 0);
+        return list ? list->items : nullptr;
     }
 
     void Load(std::string key, IReadonlyBeatmapData* readonly) {
@@ -71,36 +75,65 @@ namespace {
         data = {};
         data.key = key;
 
-        auto notes = GetItems<NoteData*>(beatmap)->GetEnumerator();
-        while (notes.MoveNext()) {
-            auto note = (NoteData*) notes.Current;
-            data.length = std::max(data.length, note->time);
-            if (note->gameplayType == NoteData::GameplayType::Bomb)
-                data.times[Bombs].push_back(note->time);
-            else if (MetaCore::Stats::ShouldCountNote(note))
-                data.times[note->colorType == ColorType::ColorA ? Red : Blue].push_back(note->time);
+        if (auto noteList = GetItems<NoteData*>(beatmap)) {
+            auto notes = noteList->GetEnumerator();
+            while (notes.MoveNext()) {
+                auto note = (NoteData*) notes.Current;
+                data.length = std::max(data.length, note->time);
+                if (note->gameplayType == NoteData::GameplayType::Bomb)
+                    data.times[Bombs].push_back(note->time);
+                else if (MetaCore::Stats::ShouldCountNote(note))
+                    data.times[note->colorType == ColorType::ColorA ? Red : Blue].push_back(note->time);
+            }
         }
-        auto walls = GetItems<ObstacleData*>(beatmap)->GetEnumerator();
-        while (walls.MoveNext()) {
-            auto wall = (ObstacleData*) walls.Current;
-            data.length = std::max(data.length, wall->time);
-            data.times[Walls].push_back(wall->time);
+        if (auto wallList = GetItems<ObstacleData*>(beatmap)) {
+            auto walls = wallList->GetEnumerator();
+            while (walls.MoveNext()) {
+                auto wall = (ObstacleData*) walls.Current;
+                data.length = std::max(data.length, wall->time);
+                data.times[Walls].push_back(wall->time);
+            }
         }
         RefreshAll();
     }
 
-    void LoadCurrent() {
+    // the key of the map whose data should currently be shown, empty if none is available yet
+    std::string CurrentKey() {
         if (Qounters::API::InSettings()) {
             auto key = MetaCore::Songs::GetSelectedKey();
-            if (!key.IsValid() || key.SerializedName() == data.key)
-                return;
-            std::string name = key.SerializedName();
-            MetaCore::Songs::GetBeatmapData(key, [name](IReadonlyBeatmapData* beatmap) {
+            return key.IsValid() ? std::string(key.SerializedName()) : "";
+        }
+        if (MetaCore::Internals::referencesValid && MetaCore::Internals::beatmapKey.IsValid())
+            return MetaCore::Internals::beatmapKey.SerializedName();
+        return "";
+    }
+
+    void LoadCurrent() {
+        auto key = CurrentKey();
+        if (key.empty() || key == data.key)
+            return;
+        if (Qounters::API::InSettings()) {
+            MetaCore::Songs::GetBeatmapData(MetaCore::Songs::GetSelectedKey(), [key](IReadonlyBeatmapData* beatmap) {
                 if (beatmap)
-                    Load(name, beatmap);
+                    Load(key, beatmap);
             });
-        } else if (MetaCore::Internals::referencesValid && MetaCore::Internals::beatmapData)
-            Load(MetaCore::Internals::beatmapKey.SerializedName(), (IReadonlyBeatmapData*) MetaCore::Internals::beatmapData);
+            return;
+        }
+        auto controller = MetaCore::Internals::beatmapCallbacksController;
+        if (controller && controller->_beatmapData)
+            Load(key, controller->_beatmapData);
+    }
+
+    // the shared UI material the game's own images use, since the default UI material breaks the HUD's bloom
+    UnityW<Material> uiMaterial;
+
+    Material* GetMaterial(GameObject* parent) {
+        if (!uiMaterial) {
+            auto image = BSML::Lite::CreateImage(parent, BSML::Utilities::ImageResources::GetWhitePixel());
+            uiMaterial = image->material;
+            Object::Destroy(image->gameObject);
+        }
+        return uiMaterial;
     }
 
     // per-bin counts, box blurred `passes` times
@@ -195,8 +228,10 @@ void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
 namespace {
     Graphic* Create(GameObject* parent, UnparsedJSON unparsed) {
         auto object = GameObject::New_ctor("QountersQountsObjectGraph");
-        auto graph = object->AddComponent<ObjectGraphGraphic*>();
         object->transform->SetParent(parent->transform, false);
+        auto graph = object->AddComponent<ObjectGraphGraphic*>();
+        graph->material = GetMaterial(object);
+        graph->raycastTarget = false;
         Update(graph, unparsed);
         LoadCurrent();
         return graph;
@@ -288,6 +323,14 @@ namespace {
 
 ON_EVENT(MetaCore::Events::GameplaySceneStarted) {
     LoadCurrent();
+}
+ON_EVENT(MetaCore::Events::MapStarted) {
+    LoadCurrent();
+}
+// the graph may be created before the map's data is available, so keep checking until it is
+ON_EVENT(MetaCore::Events::SlowUpdate) {
+    if (!instances.empty())
+        LoadCurrent();
 }
 ON_EVENT(MetaCore::Events::MapSelected) {
     if (Qounters::API::InSettings())
