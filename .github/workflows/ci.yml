@@ -14,7 +14,9 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          git fetch -q --depth 1 origin "$GITHUB_REF"
+          # a merge ref can disappear once its PR merges, so prefer the exact commit
+          sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          git fetch -q --depth 1 origin "$sha" || git fetch -q --depth 1 origin "$GITHUB_REF"
           git checkout -q FETCH_HEAD
       - name: Validate JSON
         run: for f in qpm.json qpm.shared.json mod.template.json; do jq empty "$f" || exit 1; done
@@ -30,7 +32,9 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          git fetch -q --depth 1 origin "$GITHUB_REF"
+          # a merge ref can disappear once its PR merges, so prefer the exact commit
+          sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          git fetch -q --depth 1 origin "$sha" || git fetch -q --depth 1 origin "$GITHUB_REF"
           git checkout -q FETCH_HEAD
 
       - uses: seanmiddleditch/gha-setup-ninja@v5
