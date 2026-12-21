@@ -22,6 +22,7 @@ extern "C" __attribute__((visibility("default"))) void late_load() {
 
     QountersQounts::DataLoadedEvent();
     QountersQounts::BLRank::Register();
+    QountersQounts::SSRank::Register();
     QountersQounts::SessionTime::Register();
     QountersQounts::ObjectGraph::Register();
     QountersQounts::RegisterTemplates();

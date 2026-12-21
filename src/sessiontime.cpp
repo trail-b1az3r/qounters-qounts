@@ -31,14 +31,14 @@ namespace {
     }
 
     std::string Get(UnparsedJSON unparsed) {
-        auto opts = unparsed.Parse<Options>();
+        auto opts = ParseOptions<Options>(unparsed);
         auto time = MetaCore::Strings::SecondsToString((int) total, opts.Hours);
         return opts.Label ? "Session " + time : time;
     }
 
     void UI(UnityEngine::GameObject* parent, UnparsedJSON unparsed) {
         static Options opts;
-        opts = unparsed.Parse<Options>();
+        opts = ParseOptions<Options>(unparsed);
         BSML::Lite::AddHoverHint(
             BSML::Lite::CreateToggle(parent, "Label", opts.Label, [](bool val) {
                 static int id = Qounters::API::GetActionId();

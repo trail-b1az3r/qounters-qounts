@@ -20,6 +20,35 @@ namespace {
         return component;
     }
 
+    Options::Component LogoComponent(Sources::Enable::Ranked::Leaderboards leaderboard) {
+        bool beatleader = leaderboard == Sources::Enable::Ranked::Leaderboards::BeatLeader;
+        // installed by Qounters++ itself
+        Options::Image image;
+        image.Path = beatleader ? "Beatleader.png" : "Scoresaber.png";
+        Sources::Enable::Ranked ranked;
+        ranked.Leaderboard = (int) leaderboard;
+        Options::Component component;
+        component.Position = UnityEngine::Vector2(0, 10);
+        component.Scale = UnityEngine::Vector2(0.35, 0.35);
+        component.Type = (int) Options::Component::Types::Image;
+        component.Options = image;
+        component.EnableSource = Sources::Enable::RankedName;
+        component.EnableOptions = ranked;
+        return component;
+    }
+
+    void AddRank(int anchor, Sources::Enable::Ranked::Leaderboards leaderboard) {
+        bool beatleader = leaderboard == Sources::Enable::Ranked::Leaderboards::BeatLeader;
+        Options::Group group;
+        group.Anchor = anchor;
+        group.Position = UnityEngine::Vector2(0, 0);
+        group.Components.emplace_back(LogoComponent(leaderboard));
+        group.Components.emplace_back(TextComponent(
+            beatleader ? BLRank::Name : SSRank::Name, beatleader ? BLRank::DefaultOptions() : SSRank::DefaultOptions(), {0, 0}, 12
+        ));
+        API::AddGroup(group);
+    }
+
     void AddText(int anchor, std::string source, UnparsedJSON options) {
         Options::Group group;
         group.Anchor = anchor;
@@ -32,6 +61,7 @@ namespace {
         Options::Premade premade;
         premade.SourceMod = ModName;
         premade.Name = ObjectGraph::Name;
+        premade.Options = ObjectGraph::DefaultOptions();
         Options::Component component;
         component.Type = (int) Options::Component::Types::Premade;
         component.Options = premade;
@@ -64,7 +94,12 @@ namespace {
 void QountersQounts::RegisterTemplates() {
     using Anchors = Options::Group::Anchors;
     API::RegisterTemplate(ModName, BLRank::Name, [](UnityEngine::GameObject* parent) {
-        TextTemplate<(int) Anchors::Right>(parent, BLRank::Name, BLRank::DefaultOptions);
+        static int anchor = (int) Anchors::Right;
+        FinishUI(parent, anchor, []() { AddRank(anchor, Sources::Enable::Ranked::Leaderboards::BeatLeader); });
+    });
+    API::RegisterTemplate(ModName, SSRank::Name, [](UnityEngine::GameObject* parent) {
+        static int anchor = (int) Anchors::Right;
+        FinishUI(parent, anchor, []() { AddRank(anchor, Sources::Enable::Ranked::Leaderboards::ScoreSaber); });
     });
     API::RegisterTemplate(ModName, SessionTime::Name, [](UnityEngine::GameObject* parent) {
         TextTemplate<(int) Anchors::Left>(parent, SessionTime::Name, SessionTime::DefaultOptions);
