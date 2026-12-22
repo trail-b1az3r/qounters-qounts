@@ -1,13 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.shared.schema.json",
   "config": {
-    "version": "0.2.0",
+    "version": "0.3.0",
     "sharedDir": "shared",
     "dependenciesDir": "extern",
     "info": {
       "name": "Qounters Qounts",
       "id": "qounters-qounts",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "url": "https://github.com/trail-b1az3r/qounters-qounts",
       "additionalData": {
         "overrideSoName": "libqounters-qounts.so",
@@ -82,6 +82,11 @@
         "additionalData": {}
       },
       {
+        "id": "conditional-dependencies",
+        "versionRange": "^0.3.0",
+        "additionalData": {}
+      },
+      {
         "id": "web-utils",
         "versionRange": "^0.6.8",
         "additionalData": {}
@@ -89,38 +94,6 @@
     ]
   },
   "restoredDependencies": [
-    {
-      "dependency": {
-        "id": "custom-types",
-        "versionRange": "=0.18.4",
-        "additionalData": {
-          "soLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/libcustom-types.so",
-          "debugSoLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/debug_libcustom-types.so",
-          "overrideSoName": "libcustom-types.so",
-          "modLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/CustomTypes.qmod",
-          "branchName": "version/v0_18_4",
-          "compileOptions": {
-            "cppFlags": [
-              "-Wno-invalid-offsetof"
-            ]
-          },
-          "cmake": true
-        }
-      },
-      "version": "0.18.4"
-    },
-    {
-      "dependency": {
-        "id": "rapidjson-macros",
-        "versionRange": "=2.1.0",
-        "additionalData": {
-          "headersOnly": true,
-          "branchName": "version/v2_1_0",
-          "cmake": false
-        }
-      },
-      "version": "2.1.0"
-    },
     {
       "dependency": {
         "id": "bs-cordl",
@@ -176,54 +149,6 @@
     },
     {
       "dependency": {
-        "id": "paper2_scotland2",
-        "versionRange": "=4.8.0",
-        "additionalData": {
-          "soLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.8.0/libpaper2_scotland2.so",
-          "overrideSoName": "libpaper2_scotland2.so",
-          "modLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.8.0/paper2_scotland2.qmod",
-          "branchName": "version/v4_8_0",
-          "compileOptions": {
-            "systemIncludes": [
-              "shared/utfcpp/source"
-            ]
-          },
-          "cmake": false
-        }
-      },
-      "version": "4.8.0"
-    },
-    {
-      "dependency": {
-        "id": "web-utils",
-        "versionRange": "=0.6.10",
-        "additionalData": {
-          "soLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/libweb-utils.so",
-          "debugSoLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/debug_libweb-utils.so",
-          "overrideSoName": "libweb-utils.so",
-          "modLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/WebUtils.qmod",
-          "branchName": "version/v0_6_10",
-          "cmake": false
-        }
-      },
-      "version": "0.6.10"
-    },
-    {
-      "dependency": {
-        "id": "config-utils",
-        "versionRange": "=2.0.3",
-        "additionalData": {
-          "headersOnly": true,
-          "soLink": "https://github.com/darknight1050/config-utils/releases/download/v2.0.3/libconfig-utils_test.so",
-          "overrideSoName": "libconfig-utils_test.so",
-          "branchName": "version/v2_0_3",
-          "cmake": true
-        }
-      },
-      "version": "2.0.3"
-    },
-    {
-      "dependency": {
         "id": "fmt",
         "versionRange": "=11.0.2",
         "additionalData": {
@@ -243,38 +168,18 @@
     },
     {
       "dependency": {
-        "id": "beatsaber-hook",
-        "versionRange": "=6.4.2",
+        "id": "web-utils",
+        "versionRange": "=0.6.10",
         "additionalData": {
-          "soLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v6.4.2/libbeatsaber-hook.so",
-          "debugSoLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v6.4.2/debug_libbeatsaber-hook.so",
-          "overrideSoName": "libbeatsaber-hook.so",
-          "modLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v6.4.2/beatsaber-hook.qmod",
-          "branchName": "version/v6_4_2",
-          "compileOptions": {
-            "cppFlags": [
-              "-Wno-extra-qualification"
-            ]
-          },
-          "cmake": true
+          "soLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/libweb-utils.so",
+          "debugSoLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/debug_libweb-utils.so",
+          "overrideSoName": "libweb-utils.so",
+          "modLink": "https://github.com/bsq-ports/WebUtils/releases/download/v0.6.10/WebUtils.qmod",
+          "branchName": "version/v0_6_10",
+          "cmake": false
         }
       },
-      "version": "6.4.2"
-    },
-    {
-      "dependency": {
-        "id": "bsml",
-        "versionRange": "=0.4.55",
-        "additionalData": {
-          "soLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/libbsml.so",
-          "debugSoLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/debug_libbsml.so",
-          "overrideSoName": "libbsml.so",
-          "modLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/BSML.qmod",
-          "branchName": "version/v0_4_55",
-          "cmake": true
-        }
-      },
-      "version": "0.4.55"
+      "version": "0.6.10"
     },
     {
       "dependency": {
@@ -304,6 +209,118 @@
         }
       },
       "version": "0.1.7"
+    },
+    {
+      "dependency": {
+        "id": "custom-types",
+        "versionRange": "=0.18.4",
+        "additionalData": {
+          "soLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/libcustom-types.so",
+          "debugSoLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/debug_libcustom-types.so",
+          "overrideSoName": "libcustom-types.so",
+          "modLink": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching/releases/download/v0.18.4/CustomTypes.qmod",
+          "branchName": "version/v0_18_4",
+          "compileOptions": {
+            "cppFlags": [
+              "-Wno-invalid-offsetof"
+            ]
+          },
+          "cmake": true
+        }
+      },
+      "version": "0.18.4"
+    },
+    {
+      "dependency": {
+        "id": "rapidjson-macros",
+        "versionRange": "=2.1.0",
+        "additionalData": {
+          "headersOnly": true,
+          "branchName": "version/v2_1_0",
+          "cmake": false
+        }
+      },
+      "version": "2.1.0"
+    },
+    {
+      "dependency": {
+        "id": "paper2_scotland2",
+        "versionRange": "=4.8.0",
+        "additionalData": {
+          "soLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.8.0/libpaper2_scotland2.so",
+          "overrideSoName": "libpaper2_scotland2.so",
+          "modLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.8.0/paper2_scotland2.qmod",
+          "branchName": "version/v4_8_0",
+          "compileOptions": {
+            "systemIncludes": [
+              "shared/utfcpp/source"
+            ]
+          },
+          "cmake": false
+        }
+      },
+      "version": "4.8.0"
+    },
+    {
+      "dependency": {
+        "id": "conditional-dependencies",
+        "versionRange": "=0.3.0",
+        "additionalData": {
+          "headersOnly": true,
+          "branchName": "version/v0_3_0",
+          "cmake": false
+        }
+      },
+      "version": "0.3.0"
+    },
+    {
+      "dependency": {
+        "id": "config-utils",
+        "versionRange": "=2.0.3",
+        "additionalData": {
+          "headersOnly": true,
+          "soLink": "https://github.com/darknight1050/config-utils/releases/download/v2.0.3/libconfig-utils_test.so",
+          "overrideSoName": "libconfig-utils_test.so",
+          "branchName": "version/v2_0_3",
+          "cmake": true
+        }
+      },
+      "version": "2.0.3"
+    },
+    {
+      "dependency": {
+        "id": "bsml",
+        "versionRange": "=0.4.55",
+        "additionalData": {
+          "soLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/libbsml.so",
+          "debugSoLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/debug_libbsml.so",
+          "overrideSoName": "libbsml.so",
+          "modLink": "https://github.com/bsq-ports/Quest-BSML/releases/download/v0.4.55/BSML.qmod",
+          "branchName": "version/v0_4_55",
+          "cmake": true
+        }
+      },
+      "version": "0.4.55"
+    },
+    {
+      "dependency": {
+        "id": "beatsaber-hook",
+        "versionRange": "=6.4.4",
+        "additionalData": {
+          "soLink": "https://github.com/bsq-legacy/beatsaber-hook-legacy/releases/download/v6.4.4/libbeatsaber-hook.so",
+          "debugSoLink": "https://github.com/bsq-legacy/beatsaber-hook-legacy/releases/download/v6.4.4/debug_libbeatsaber-hook.so",
+          "overrideSoName": "libbeatsaber-hook.so",
+          "modLink": "https://github.com/bsq-legacy/beatsaber-hook-legacy/releases/download/v6.4.4/beatsaber-hook.qmod",
+          "branchName": "version/v6_4_4",
+          "compileOptions": {
+            "cppFlags": [
+              "-Wno-extra-qualification"
+            ]
+          },
+          "cmake": true
+        }
+      },
+      "version": "6.4.4"
     }
   ]
 }

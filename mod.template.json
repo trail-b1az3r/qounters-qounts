@@ -7,7 +7,7 @@
   "version": "${version}",
   "packageId": "com.beatgames.beatsaber",
   "packageVersion": "1.40.8_7379",
-  "description": "Extra Qounters++ qounters: live BeatLeader map rank, session play timer, and a stacked map object graph.",
+  "description": "Extra Qounters++ qounters: live PP for BeatLeader, ScoreSaber and HighSaber, map ranks, session play timer, and a stacked map object graph.",
   "dependencies": [
     {
       "id": "qounters++",

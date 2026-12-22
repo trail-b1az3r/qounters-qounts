@@ -7,6 +7,7 @@ static constexpr auto logger = Paper::ConstLoggerContext(MOD_ID);
 
 namespace QountersQounts {
     inline std::string const ModName = "Qounters Qounts";
+    inline std::string const HighSaberLogo = "HighSaber.png";
 
     // custom MetaCore event broadcast when async data (rank / graph) finishes loading
     enum ModEvents { DataLoaded };
@@ -43,6 +44,13 @@ namespace QountersQounts {
     namespace BLRank {
         inline std::string const Name = "BeatLeader Map Rank";
         UnparsedJSON DefaultOptions();
+        void Register();
+    }
+    namespace HSPP {
+        inline std::string const Name = "HighSaber PP";
+        inline std::string const RankedName = "HighSaber Ranked";
+        UnparsedJSON DefaultOptions(int decimals);
+        UnparsedJSON RankedOptions();
         void Register();
     }
     namespace SessionTime {

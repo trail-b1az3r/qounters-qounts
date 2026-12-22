@@ -67,3 +67,6 @@ extern.cmake
 # QMOD Schema
 mod.json.schema
 vendor/
+
+# written by MetaCore's assets.cmake
+include/assets.hpp
