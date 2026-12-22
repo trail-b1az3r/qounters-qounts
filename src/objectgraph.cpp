@@ -18,6 +18,7 @@
 
 #include "bsml/shared/BSML-Lite.hpp"
 #include "bsml/shared/Helpers/getters.hpp"
+#include "bsml/shared/Helpers/utilities.hpp"
 #include "main.hpp"
 #include "metacore/shared/events.hpp"
 #include "metacore/shared/internals.hpp"
@@ -156,7 +157,25 @@ namespace {
 
 }
 
+void ObjectGraphGraphic::MoveBar() {
+    if (!bar)
+        return;
+    float length = CurrentData().length;
+    bool show = options.ShowPosition && length > 0;
+    if (bar->enabled != show)
+        bar->enabled = show;
+    if (!show)
+        return;
+    // the editor has no song, so the bar stands still there
+    float progress = Qounters::API::InSettings() ? 0.4f : std::clamp(MetaCore::Stats::GetSongTime() / length, 0.f, 1.f);
+    float x = options.Width * (progress - 0.5f);
+    // most frames move it by less than can be seen
+    if (std::abs(bar->rectTransform->anchoredPosition.x - x) > 0.02f)
+        bar->rectTransform->anchoredPosition = {x, 0};
+}
+
 void ObjectGraphGraphic::Update() {
+    MoveBar();
     if (drawnVersion == dataVersion)
         return;
     drawnVersion = dataVersion;
@@ -224,6 +243,11 @@ namespace {
         graph->options = ParseOptions<Options>(unparsed);
         graph->rectTransform->sizeDelta = {graph->options.Width, graph->options.Height};
         graph->SetVerticesDirty();
+        if (graph->bar) {
+            graph->bar->rectTransform->sizeDelta = {0.6f, graph->options.Height + 2};
+            graph->bar->color = graph->options.PositionColor;
+            graph->MoveBar();
+        }
     }
 
     Graphic* Create(GameObject* parent, UnparsedJSON unparsed) {
@@ -236,6 +260,8 @@ namespace {
         if (auto material = BSML::Helpers::GetUINoGlowMat())
             graph->material = material;
         graph->raycastTarget = false;
+        graph->bar = BSML::Lite::CreateImage(graph->transform, BSML::Utilities::ImageResources::GetWhitePixel(), {0, 0}, {0.6f, 20});
+        graph->bar->raycastTarget = false;
         Update(graph, unparsed);
         return graph;
     }
@@ -290,6 +316,17 @@ namespace {
             "Fill the area under each layer"
         );
 
+        BSML::Lite::AddHoverHint(
+            BSML::Lite::CreateToggle(parent, "Song Position", uiOpts.ShowPosition, [](bool val) {
+                static int id = Qounters::API::GetActionId();
+                uiOpts.ShowPosition = val;
+                Qounters::API::SetSourceOptions(id, uiOpts);
+                Qounters::API::FinalizeAction();
+            }),
+            "Show a bar at the current position in the song"
+        );
+
+        ColorPicker(parent, "Song Position", &Options::PositionColor);
         ColorPicker(parent, "Walls", &Options::WallColor);
         ColorPicker(parent, "Blue Notes", &Options::BlueColor);
         ColorPicker(parent, "Red Notes", &Options::RedColor);
