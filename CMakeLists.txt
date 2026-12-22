@@ -31,6 +31,9 @@ target_link_libraries(${COMPILE_ID} PRIVATE -llog ${VENDOR_DIR}/libs/libqounters
 
 include(extern.cmake)
 
+# embeds assets/ and writes include/assets.hpp
+include(extern/includes/metacore/shared/assets.cmake)
+
 add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
     COMMAND ${CMAKE_STRIP} -d --strip-all "lib${COMPILE_ID}.so" -o "stripped_lib${COMPILE_ID}.so"
     COMMAND ${CMAKE_COMMAND} -E make_directory debug

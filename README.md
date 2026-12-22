@@ -4,6 +4,8 @@ Extra qounters for [Qounters++](https://github.com/Metalit/Qounters) on Beat Sab
 
 | Qounter | Kind | What it shows |
 | --- | --- | --- |
+| **PP** | Template | Your live PP on BeatLeader, ScoreSaber and HighSaber, each with its logo. Leaderboards can be left out, or hidden on maps they don't rank. |
+| **HighSaber PP** | Text source | The HighSaber value on its own. |
 | **BeatLeader Map Rank** | Text source | Your projected leaderboard rank on the current map, next to the rank of your existing best score: `#123 ▲ (best #150)`. **Ranked** maps only, blank otherwise. Updates every 10 hits, misses or bad cuts (configurable). A green ▲ means you are above your best rank, a red ▼ means you are below it. |
 | **ScoreSaber Map Rank** | Text source | The same for ScoreSaber. |
 | **Session Play Time** | Text source | Time spent inside levels since the game was launched. Pauses and menus are not counted. |
@@ -18,6 +20,8 @@ All of them are available as templates under **Qounters Qounts** in the Qounters
 **ScoreSaber:** your current accuracy is projected to a full score, and its place is searched for on the leaderboard. Your existing rank comes from your local best score.
 
 Before the first update the rank shows as `#-`. A `~` marks an estimate: your best score isn't on the leaderboard, or too few people used your modifiers.
+
+**HighSaber PP** comes from the HighSaber mod (0.0.1-dev.private.r4 or newer), which gets it from the server the headset is linked to. Without the mod, HighSaber's row stays hidden. While the map is loading or still being rated, it shows `... PP`.
 
 ## Building
 
