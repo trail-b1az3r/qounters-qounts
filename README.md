@@ -4,15 +4,20 @@ Extra qounters for [Qounters++](https://github.com/Metalit/Qounters) on Beat Sab
 
 | Qounter | Kind | What it shows |
 | --- | --- | --- |
-| **BeatLeader Map Rank** | Text source | Your projected leaderboard rank on the current map (BeatLeader **ranked** maps only, blank otherwise). Updates every 10 hits, misses or bad cuts (configurable). A green ▲ means you are above your best rank on that map, a red ▼ means you are below it. Set your BeatLeader player ID in the source options to get the arrows. |
+| **BeatLeader Map Rank** | Text source | Your projected leaderboard rank on the current map, next to the rank of your existing best score: `#123 ▲ (best #150)`. **Ranked** maps only, blank otherwise. Updates every 10 hits, misses or bad cuts (configurable). A green ▲ means you are above your best rank, a red ▼ means you are below it. |
+| **ScoreSaber Map Rank** | Text source | The same for ScoreSaber. |
 | **Session Play Time** | Text source | Time spent inside levels since the game was launched. Pauses and menus are not counted. |
 | **Map Object Graph** | Premade | Smoothed stacked graph of the map's objects over time: walls (light grey), blue notes, red notes, bombs (black). Colours, size, time buckets, smoothing and line width are configurable. |
 
-All three are available as templates under **Qounters Qounts** in the Qounters++ editor, or you can pick the sources and premade on any component.
+All of them are available as templates under **Qounters Qounts** in the Qounters++ editor, or you can pick the sources and premade on any component. The rank templates include the leaderboard's logo; if you added a rank qounter before 0.2.0, create it again from the template to get it.
 
 ## How the rank is worked out
 
-When a ranked map starts, the mod downloads the map's BeatLeader leaderboard (`/leaderboard/{id}/scoregraph`). Every N note events it works out the pp of your current accuracy with your modifiers, and counts how many other players have more pp. Your best rank is where your existing score sits on the same list.
+**BeatLeader:** the mod downloads the map's whole leaderboard and reads how much pp each accuracy is worth from the scores on it, using scores with the same modifiers as you. There is no pp formula in the mod, so it follows whatever pp version BeatLeader's server is using. Your existing rank comes from your BeatLeader player ID if you set it in the source options, otherwise from the score matching your local best.
+
+**ScoreSaber:** your current accuracy is projected to a full score, and its place is searched for on the leaderboard. Your existing rank comes from your local best score.
+
+Before the first update the rank shows as `#-`. A `~` marks an estimate: your best score isn't on the leaderboard, or too few people used your modifiers.
 
 ## Building
 

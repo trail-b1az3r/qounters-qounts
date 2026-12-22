@@ -2,24 +2,25 @@
 
 #include "GlobalNamespace/BeatmapData.hpp"
 #include "GlobalNamespace/BeatmapDataItem.hpp"
-#include "GlobalNamespace/BeatmapDataSortedListForTypeAndIds_1.hpp"
 #include "GlobalNamespace/ColorType.hpp"
 #include "GlobalNamespace/IReadonlyBeatmapData.hpp"
-#include "GlobalNamespace/ISortedList_1.hpp"
 #include "GlobalNamespace/NoteData.hpp"
 #include "GlobalNamespace/ObstacleData.hpp"
+#include "System/Collections/Generic/LinkedListNode_1.hpp"
 #include "System/Collections/Generic/LinkedList_1.hpp"
+#include "UnityEngine/CanvasRenderer.hpp"
 #include "UnityEngine/Color32.hpp"
 #include "UnityEngine/GameObject.hpp"
 #include "UnityEngine/Material.hpp"
 #include "UnityEngine/Object.hpp"
 #include "UnityEngine/RectTransform.hpp"
+#include <cmath>
+
 #include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/Helpers/utilities.hpp"
+#include "bsml/shared/Helpers/getters.hpp"
 #include "main.hpp"
 #include "metacore/shared/events.hpp"
 #include "metacore/shared/internals.hpp"
-#include "metacore/shared/songs.hpp"
 #include "metacore/shared/stats.hpp"
 #include "qounters++/shared/api.hpp"
 
@@ -32,18 +33,7 @@ using UnityEngine::UI::Graphic;
 using UnityEngine::UI::VertexHelper;
 
 namespace {
-    DECLARE_JSON_STRUCT(Options) {
-        VALUE_DEFAULT(float, Width, 60);
-        VALUE_DEFAULT(float, Height, 20);
-        VALUE_DEFAULT(int, Bins, 60);
-        VALUE_DEFAULT(int, Smoothing, 2);
-        VALUE_DEFAULT(bool, Filled, true);
-        VALUE_DEFAULT(float, LineWidth, 0.6);
-        VALUE_DEFAULT(ConfigUtils::Color, WallColor, ConfigUtils::Color(0.8, 0.8, 0.8, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, BlueColor, ConfigUtils::Color(0.2, 0.45, 1, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, RedColor, ConfigUtils::Color(1, 0.25, 0.25, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, BombColor, ConfigUtils::Color(0, 0, 0, 1));
-    };
+    using Options = GraphOptions;
 
     // stacked bottom to top in this order
     enum Series { Walls, Blue, Red, Bombs, SeriesCount };
@@ -52,97 +42,93 @@ namespace {
         std::string key;
         std::array<std::vector<float>, SeriesCount> times;
         float length = 0;
-    } data;
+    };
 
-    std::map<ObjectGraphGraphic*, Options> instances;
+    MapData mapData;
+    int dataVersion = 0;
 
-    void RefreshAll() {
-        std::erase_if(instances, [](auto& pair) { return !UnityW<ObjectGraphGraphic>(pair.first); });
-        for (auto& [graph, _] : instances)
-            graph->SetVerticesDirty();
+    // made up data for the editor, where no map is loaded
+    MapData const& SampleData() {
+        static MapData const sample = []() {
+            MapData ret;
+            ret.length = 120;
+            for (int i = 0; i < 480; i++) {
+                float time = i / 4.f;
+                float wave = std::sin(time / 9) + std::sin(time / 4);
+                if (wave > -0.8 || i % 4 == 0)
+                    ret.times[i % 2 ? Blue : Red].push_back(time);
+                if (wave > 0.6)
+                    ret.times[i % 3 ? Red : Blue].push_back(time);
+                if (wave < -0.4 && i % 3 == 0)
+                    ret.times[Walls].push_back(time);
+                if (std::cos(time / 11) > 0.8 && i % 3 == 0)
+                    ret.times[Bombs].push_back(time);
+            }
+            return ret;
+        }();
+        return sample;
     }
 
-    template <class T>
-    System::Collections::Generic::LinkedList_1<BeatmapDataItem*>* GetItems(BeatmapData* beatmap) {
-        auto list = beatmap->_beatmapDataItemsPerTypeAndId->GetList(csTypeOf(T), 0);
-        return list ? list->items : nullptr;
+    MapData const& CurrentData() {
+        return Qounters::API::InSettings() ? SampleData() : mapData;
     }
 
-    void Load(std::string key, IReadonlyBeatmapData* readonly) {
+    void Load(std::string const& key, IReadonlyBeatmapData* readonly) {
+        // set first, so a map that can't be read is not retried 4 times per second
+        mapData = {};
+        mapData.key = key;
+        dataVersion++;
+
         auto beatmap = il2cpp_utils::try_cast<BeatmapData>(readonly).value_or(nullptr);
-        if (!beatmap)
+        auto items = beatmap ? beatmap->allBeatmapDataItems : nullptr;
+        if (!items) {
+            logger.warn("no readable objects in map {}", key);
             return;
-        data = {};
-        data.key = key;
-
-        if (auto noteList = GetItems<NoteData*>(beatmap)) {
-            auto notes = noteList->GetEnumerator();
-            while (notes.MoveNext()) {
-                auto note = (NoteData*) notes.Current;
-                data.length = std::max(data.length, note->time);
+        }
+        // plain field reads only: the generic enumerator and list methods are not guaranteed to exist for every type
+        auto node = items->head;
+        for (int i = 0; i < items->count && node; i++, node = node->next) {
+            auto item = node->item;
+            if (!item)
+                continue;
+            if (auto note = il2cpp_utils::try_cast<NoteData>(item).value_or(nullptr)) {
+                mapData.length = std::max(mapData.length, note->time);
                 if (note->gameplayType == NoteData::GameplayType::Bomb)
-                    data.times[Bombs].push_back(note->time);
+                    mapData.times[Bombs].push_back(note->time);
                 else if (MetaCore::Stats::ShouldCountNote(note))
-                    data.times[note->colorType == ColorType::ColorA ? Red : Blue].push_back(note->time);
+                    mapData.times[note->colorType == ColorType::ColorA ? Red : Blue].push_back(note->time);
+            } else if (auto wall = il2cpp_utils::try_cast<ObstacleData>(item).value_or(nullptr)) {
+                mapData.length = std::max(mapData.length, wall->time);
+                mapData.times[Walls].push_back(wall->time);
             }
         }
-        if (auto wallList = GetItems<ObstacleData*>(beatmap)) {
-            auto walls = wallList->GetEnumerator();
-            while (walls.MoveNext()) {
-                auto wall = (ObstacleData*) walls.Current;
-                data.length = std::max(data.length, wall->time);
-                data.times[Walls].push_back(wall->time);
-            }
-        }
-        RefreshAll();
-    }
-
-    // the key of the map whose data should currently be shown, empty if none is available yet
-    std::string CurrentKey() {
-        if (Qounters::API::InSettings()) {
-            auto key = MetaCore::Songs::GetSelectedKey();
-            return key.IsValid() ? std::string(key.SerializedName()) : "";
-        }
-        if (MetaCore::Internals::referencesValid && MetaCore::Internals::beatmapKey.IsValid())
-            return MetaCore::Internals::beatmapKey.SerializedName();
-        return "";
+        logger.info(
+            "graph loaded: {} walls, {} blue, {} red, {} bombs",
+            mapData.times[Walls].size(),
+            mapData.times[Blue].size(),
+            mapData.times[Red].size(),
+            mapData.times[Bombs].size()
+        );
     }
 
     void LoadCurrent() {
-        auto key = CurrentKey();
-        if (key.empty() || key == data.key)
+        using namespace MetaCore;
+        if (Qounters::API::InSettings() || !Internals::referencesValid || !Internals::beatmapKey.IsValid())
             return;
-        if (Qounters::API::InSettings()) {
-            MetaCore::Songs::GetBeatmapData(MetaCore::Songs::GetSelectedKey(), [key](IReadonlyBeatmapData* beatmap) {
-                if (beatmap)
-                    Load(key, beatmap);
-            });
+        std::string key = Internals::beatmapKey.SerializedName();
+        auto controller = Internals::beatmapCallbacksController;
+        if (key == mapData.key || !controller || !controller->_beatmapData)
             return;
-        }
-        auto controller = MetaCore::Internals::beatmapCallbacksController;
-        if (controller && controller->_beatmapData)
-            Load(key, controller->_beatmapData);
-    }
-
-    // the shared UI material the game's own images use, since the default UI material breaks the HUD's bloom
-    UnityW<Material> uiMaterial;
-
-    Material* GetMaterial(GameObject* parent) {
-        if (!uiMaterial) {
-            auto image = BSML::Lite::CreateImage(parent, BSML::Utilities::ImageResources::GetWhitePixel());
-            uiMaterial = image->material;
-            Object::Destroy(image->gameObject);
-        }
-        return uiMaterial;
+        Guard("loading graph data", [&]() { Load(key, controller->_beatmapData); });
     }
 
     // per-bin counts, box blurred `passes` times
-    std::vector<float> Bin(std::vector<float> const& times, int bins, int passes) {
+    std::vector<float> Bin(std::vector<float> const& times, float length, int bins, int passes) {
         std::vector<float> counts(bins, 0);
-        if (data.length <= 0)
+        if (length <= 0)
             return counts;
         for (float time : times)
-            counts[std::clamp((int) (time / data.length * bins), 0, bins - 1)]++;
+            counts[std::clamp((int) (time / length * bins), 0, bins - 1)]++;
         for (int pass = 0; pass < passes; pass++) {
             auto prev = counts;
             for (int i = 0; i < bins; i++)
@@ -168,22 +154,27 @@ namespace {
         vh->AddTriangle(start, start + 2, start + 3);
     }
 
-    Graphic* Create(GameObject* parent, UnparsedJSON unparsed);
-    void Update(Graphic* graphic, UnparsedJSON unparsed);
+}
+
+void ObjectGraphGraphic::Update() {
+    if (drawnVersion == dataVersion)
+        return;
+    drawnVersion = dataVersion;
+    SetVerticesDirty();
 }
 
 void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
     vh->Clear();
-    auto found = instances.find(this);
-    if (found == instances.end() || data.length <= 0)
+    auto& data = CurrentData();
+    auto& opts = options;
+    if (data.length <= 0)
         return;
-    auto& opts = found->second;
     auto rect = GetPixelAdjustedRect();
 
-    int bins = std::max(opts.Bins, 2);
+    int bins = std::clamp(opts.Bins, 2, 300);
     std::array<std::vector<float>, SeriesCount> counts;
     for (int s = 0; s < SeriesCount; s++)
-        counts[s] = Bin(data.times[s], bins, opts.Smoothing);
+        counts[s] = Bin(data.times[s], data.length, bins, opts.Smoothing);
 
     // sample smoothed curves and stack them
     int const steps = bins * 4;
@@ -226,23 +217,27 @@ void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
 }
 
 namespace {
-    Graphic* Create(GameObject* parent, UnparsedJSON unparsed) {
-        auto object = GameObject::New_ctor("QountersQountsObjectGraph");
-        object->transform->SetParent(parent->transform, false);
-        auto graph = object->AddComponent<ObjectGraphGraphic*>();
-        graph->material = GetMaterial(object);
-        graph->raycastTarget = false;
-        Update(graph, unparsed);
-        LoadCurrent();
-        return graph;
+    void Update(Graphic* graphic, UnparsedJSON unparsed) {
+        auto graph = il2cpp_utils::try_cast<ObjectGraphGraphic>(graphic).value_or(nullptr);
+        if (!graph)
+            return;
+        graph->options = ParseOptions<Options>(unparsed);
+        graph->rectTransform->sizeDelta = {graph->options.Width, graph->options.Height};
+        graph->SetVerticesDirty();
     }
 
-    void Update(Graphic* graphic, UnparsedJSON unparsed) {
-        auto graph = (ObjectGraphGraphic*) graphic;
-        auto opts = unparsed.Parse<Options>();
-        instances[graph] = opts;
-        graph->rectTransform->sizeDelta = {opts.Width, opts.Height};
-        graph->SetVerticesDirty();
+    Graphic* Create(GameObject* parent, UnparsedJSON unparsed) {
+        auto object = GameObject::New_ctor("QountersQountsObjectGraph");
+        object->AddComponent<RectTransform*>();
+        object->AddComponent<CanvasRenderer*>();
+        auto graph = object->AddComponent<ObjectGraphGraphic*>();
+        graph->transform->SetParent(parent->transform, false);
+        // the default UI material breaks the game's bloom
+        if (auto material = BSML::Helpers::GetUINoGlowMat())
+            graph->material = material;
+        graph->raycastTarget = false;
+        Update(graph, unparsed);
+        return graph;
     }
 
     void ColorPicker(GameObject* parent, std::string name, ConfigUtils::Color Options::* field);
@@ -250,7 +245,7 @@ namespace {
     Options uiOpts;
 
     void OptionsUI(GameObject* parent, UnparsedJSON unparsed) {
-        uiOpts = unparsed.Parse<Options>();
+        uiOpts = ParseOptions<Options>(unparsed);
 
         auto increment = [parent](std::string name, int decimals, float step, float value, float min, float max, auto setter, std::string hint) {
             BSML::Lite::AddHoverHint(BSML::Lite::CreateIncrementSetting(parent, name, decimals, step, value, min, max, setter), hint);
@@ -329,12 +324,11 @@ ON_EVENT(MetaCore::Events::MapStarted) {
 }
 // the graph may be created before the map's data is available, so keep checking until it is
 ON_EVENT(MetaCore::Events::SlowUpdate) {
-    if (!instances.empty())
-        LoadCurrent();
+    LoadCurrent();
 }
-ON_EVENT(MetaCore::Events::MapSelected) {
-    if (Qounters::API::InSettings())
-        LoadCurrent();
+
+UnparsedJSON ObjectGraph::DefaultOptions() {
+    return Options();
 }
 
 void ObjectGraph::Register() {

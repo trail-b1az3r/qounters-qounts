@@ -37,6 +37,9 @@ jobs:
           git fetch -q --depth 1 origin "$sha" || git fetch -q --depth 1 origin "$GITHUB_REF"
           git checkout -q FETCH_HEAD
 
+      - name: Test rank math
+        run: g++ -std=c++20 -Iinclude test/rankmath.cpp -o /tmp/rankmath && /tmp/rankmath
+
       - uses: seanmiddleditch/gha-setup-ninja@v5
 
       - name: QPM restore
