@@ -9,7 +9,7 @@ Extra qounters for [Qounters++](https://github.com/Metalit/Qounters) on Beat Sab
 | **BeatLeader Map Rank** | Text source | Your projected leaderboard rank on the current map, next to the rank of your existing best score: `#123 ▲ (best #150)`. **Ranked** maps only, blank otherwise. Updates every 10 hits, misses or bad cuts (configurable). A green ▲ means you are above your best rank, a red ▼ means you are below it. |
 | **ScoreSaber Map Rank** | Text source | The same for ScoreSaber. |
 | **Session Play Time** | Text source | Time spent inside levels since the game was launched. Pauses and menus are not counted. |
-| **Map Object Graph** | Premade | Smoothed stacked graph of the map's objects over time: walls (light grey), blue notes, red notes, bombs (black). Colours, size, time buckets, smoothing and line width are configurable. |
+| **Map Object Graph** | Premade | Smoothed stacked graph of the map's objects over time: walls (light grey), blue notes, red notes, bombs (black). A bar moves along it to show where you are in the song. Colours, size, time buckets, smoothing and line width are configurable. |
 
 All of them are available as templates under **Qounters Qounts** in the Qounters++ editor, or you can pick the sources and premade on any component. The rank templates include the leaderboard's logo; if you added a rank qounter before 0.2.0, create it again from the template to get it.
 

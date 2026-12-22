@@ -1,13 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.shared.schema.json",
   "config": {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "sharedDir": "shared",
     "dependenciesDir": "extern",
     "info": {
       "name": "Qounters Qounts",
       "id": "qounters-qounts",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "url": "https://github.com/trail-b1az3r/qounters-qounts",
       "additionalData": {
         "overrideSoName": "libqounters-qounts.so",
@@ -271,7 +271,7 @@
           "cmake": false
         }
       },
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependency": {
