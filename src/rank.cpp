@@ -4,22 +4,22 @@
 #include <set>
 #include <sstream>
 
-#include "GlobalNamespace/BeatmapCharacteristicSO.hpp"
+#include "GlobalNamespace/BeatmapCharacteristicExtensions.hpp"
 #include "GlobalNamespace/BeatmapDifficultySerializedMethods.hpp"
 #include "GlobalNamespace/GameplayModifiers.hpp"
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "beatsaber-hook/rapidjson.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 #include "main.hpp"
-#include "metacore/shared/events.hpp"
-#include "metacore/shared/internals.hpp"
-#include "metacore/shared/songs.hpp"
-#include "metacore/shared/stats.hpp"
-#include "metacore/shared/ui.hpp"
-#include "qounters++/shared/api.hpp"
-#include "qounters++/shared/events.hpp"
+#include "metacore-bs/events.hpp"
+#include "metacore-bs/internals.hpp"
+#include "metacore-bs/songs.hpp"
+#include "metacore-bs/stats.hpp"
+#include "metacore-bs/ui.hpp"
+#include "qounters++/api.hpp"
+#include "qounters++/events.hpp"
 #include "rankmath.hpp"
-#include "web-utils/shared/WebUtils.hpp"
+#include "web-utils/WebUtils.hpp"
 
 using namespace QountersQounts;
 
@@ -212,7 +212,7 @@ namespace {
             return;
         }
         std::string difficulty = GlobalNamespace::BeatmapDifficultySerializedMethods::SerializedName(beatmap.difficulty);
-        std::string mode = beatmap.beatmapCharacteristic->serializedName;
+        std::string mode = GlobalNamespace::BeatmapCharacteristicExtensions::SerializedName(beatmap.characteristic);
         LoadBeatLeader(hash + "/" + difficulty + "/" + mode);
         // 1, 3, 5, 7, 9 from easy to expert+
         LoadScoreSaber(hash, (int) beatmap.difficulty * 2 + 1, mode);

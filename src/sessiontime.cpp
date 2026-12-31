@@ -1,10 +1,10 @@
-#include "qounters++/shared/api.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
-#include "qounters++/shared/events.hpp"
+#include "qounters++/api.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "qounters++/events.hpp"
 #include "main.hpp"
-#include "metacore/shared/events.hpp"
-#include "metacore/shared/stats.hpp"
-#include "metacore/shared/strings.hpp"
+#include "metacore-bs/events.hpp"
+#include "metacore-bs/stats.hpp"
+#include "metacore/strings.hpp"
 
 using namespace QountersQounts;
 

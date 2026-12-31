@@ -1,7 +1,7 @@
-#include "bsml/shared/BSML-Lite.hpp"
+#include "bsml/BSML-Lite.hpp"
 #include "main.hpp"
-#include "metacore/shared/ui.hpp"
-#include "qounters++/shared/api.hpp"
+#include "metacore-bs/ui.hpp"
+#include "qounters++/api.hpp"
 
 using namespace QountersQounts;
 using namespace Qounters;

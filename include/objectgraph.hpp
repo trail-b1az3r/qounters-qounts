@@ -3,9 +3,9 @@
 #include "HMUI/ImageView.hpp"
 #include "UnityEngine/UI/MaskableGraphic.hpp"
 #include "UnityEngine/UI/VertexHelper.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 #include "main.hpp"
-#include "qounters++/shared/options.hpp"
+#include "qounters++/options.hpp"
 
 namespace QountersQounts {
     DECLARE_JSON_STRUCT(GraphOptions) {
@@ -15,12 +15,12 @@ namespace QountersQounts {
         VALUE_DEFAULT(int, Smoothing, 2);
         VALUE_DEFAULT(bool, Filled, true);
         VALUE_DEFAULT(float, LineWidth, 0.6);
-        VALUE_DEFAULT(ConfigUtils::Color, WallColor, ConfigUtils::Color(0.8, 0.8, 0.8, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, BlueColor, ConfigUtils::Color(0.2, 0.45, 1, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, RedColor, ConfigUtils::Color(1, 0.25, 0.25, 1));
-        VALUE_DEFAULT(ConfigUtils::Color, BombColor, ConfigUtils::Color(0, 0, 0, 1));
+        VALUE_DEFAULT(Qounters::JSON::Color, WallColor, Qounters::JSON::Color(0.8, 0.8, 0.8, 1));
+        VALUE_DEFAULT(Qounters::JSON::Color, BlueColor, Qounters::JSON::Color(0.2, 0.45, 1, 1));
+        VALUE_DEFAULT(Qounters::JSON::Color, RedColor, Qounters::JSON::Color(1, 0.25, 0.25, 1));
+        VALUE_DEFAULT(Qounters::JSON::Color, BombColor, Qounters::JSON::Color(0, 0, 0, 1));
         VALUE_DEFAULT(bool, ShowPosition, true);
-        VALUE_DEFAULT(ConfigUtils::Color, PositionColor, ConfigUtils::Color(1, 1, 1, 1));
+        VALUE_DEFAULT(Qounters::JSON::Color, PositionColor, Qounters::JSON::Color(1, 1, 1, 1));
     };
 }
 

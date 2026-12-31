@@ -70,3 +70,12 @@ vendor/
 
 # written by MetaCore's assets.cmake
 include/assets.hpp
+
+# QPM2
+qpm.settings.json
+toolchain.json
+mod.json
+*.qpkg
+*.qmod
+!cmake/qpm2.cmake
+!CMakeLists.txt

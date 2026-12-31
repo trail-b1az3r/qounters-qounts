@@ -16,14 +16,14 @@
 #include "UnityEngine/RectTransform.hpp"
 #include <cmath>
 
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/Helpers/getters.hpp"
-#include "bsml/shared/Helpers/utilities.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "bsml/Helpers/getters.hpp"
+#include "bsml/Helpers/utilities.hpp"
 #include "main.hpp"
-#include "metacore/shared/events.hpp"
-#include "metacore/shared/internals.hpp"
-#include "metacore/shared/stats.hpp"
-#include "qounters++/shared/api.hpp"
+#include "metacore-bs/events.hpp"
+#include "metacore-bs/internals.hpp"
+#include "metacore-bs/stats.hpp"
+#include "qounters++/api.hpp"
 
 DEFINE_TYPE(QountersQounts, ObjectGraphGraphic);
 
@@ -80,7 +80,7 @@ namespace {
         mapData.key = key;
         dataVersion++;
 
-        auto beatmap = il2cpp_utils::try_cast<BeatmapData>(readonly).value_or(nullptr);
+        auto beatmap = i2c::try_cast<BeatmapData*>(readonly);
         auto items = beatmap ? beatmap->allBeatmapDataItems : nullptr;
         if (!items) {
             logger.warn("no readable objects in map {}", key);
@@ -92,13 +92,13 @@ namespace {
             auto item = node->item;
             if (!item)
                 continue;
-            if (auto note = il2cpp_utils::try_cast<NoteData>(item).value_or(nullptr)) {
+            if (auto note = i2c::try_cast<NoteData*>(item)) {
                 mapData.length = std::max(mapData.length, note->time);
                 if (note->gameplayType == NoteData::GameplayType::Bomb)
                     mapData.times[Bombs].push_back(note->time);
                 else if (MetaCore::Stats::ShouldCountNote(note))
                     mapData.times[note->colorType == ColorType::ColorA ? Red : Blue].push_back(note->time);
-            } else if (auto wall = il2cpp_utils::try_cast<ObstacleData>(item).value_or(nullptr)) {
+            } else if (auto wall = i2c::try_cast<ObstacleData*>(item)) {
                 mapData.length = std::max(mapData.length, wall->time);
                 mapData.times[Walls].push_back(wall->time);
             }
@@ -210,7 +210,7 @@ void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
     if (max <= 0)
         max = 1;
 
-    std::array<ConfigUtils::Color, SeriesCount> colors = {opts.WallColor, opts.BlueColor, opts.RedColor, opts.BombColor};
+    std::array<Qounters::JSON::Color, SeriesCount> colors = {opts.WallColor, opts.BlueColor, opts.RedColor, opts.BombColor};
     auto tint = color;
     auto point = [&](int i, float value) {
         return Vector2(rect.m_XMin + rect.m_Width * i / steps, rect.m_YMin + rect.m_Height * value / max);
@@ -237,7 +237,7 @@ void ObjectGraphGraphic::OnPopulateMesh(VertexHelper* vh) {
 
 namespace {
     void Update(Graphic* graphic, UnparsedJSON unparsed) {
-        auto graph = il2cpp_utils::try_cast<ObjectGraphGraphic>(graphic).value_or(nullptr);
+        auto graph = i2c::try_cast<ObjectGraphGraphic*>(graphic);
         if (!graph)
             return;
         graph->options = ParseOptions<Options>(unparsed);
@@ -266,7 +266,7 @@ namespace {
         return graph;
     }
 
-    void ColorPicker(GameObject* parent, std::string name, ConfigUtils::Color Options::* field);
+    void ColorPicker(GameObject* parent, std::string name, Qounters::JSON::Color Options::* field);
 
     Options uiOpts;
 
@@ -333,7 +333,7 @@ namespace {
         ColorPicker(parent, "Bombs", &Options::BombColor);
     }
 
-    void ColorPicker(GameObject* parent, std::string name, ConfigUtils::Color Options::* field) {
+    void ColorPicker(GameObject* parent, std::string name, Qounters::JSON::Color Options::* field) {
         static std::map<std::string, int> ids;
         Qounters::API::CreateColorPicker(
             parent,
