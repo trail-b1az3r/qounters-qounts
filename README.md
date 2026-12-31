@@ -1,6 +1,6 @@
 # Qounters Qounts
 
-Extra qounters for [Qounters++](https://github.com/Metalit/Qounters) on Beat Saber **1.40.8** (Quest).
+Extra qounters for [Qounters++](https://github.com/Metalit/Qounters) on Beat Saber **1.47.0** (Quest).
 
 | Qounter | Kind | What it shows |
 | --- | --- | --- |
@@ -25,23 +25,34 @@ Before the first update the rank shows as `#-`. A `~` marks an estimate: your be
 
 ## Building
 
-You need [qpm](https://github.com/QuestPackageManager/QPM.CLI), CMake and Ninja.
+You need [qpm2](https://github.com/QuestPackageManager/QPM.CLI), CMake and Ninja.
+
+Qounters++ 1.2.0, the version for 1.47.0, is not in the package registry. Build its package first, in a checkout of the Qounters++ port:
 
 ```bash
-qpm restore
+qpm2 qpkg --qmod
 ```
 
 ```bash
-qpm ndk resolve -d
+qpm2 install -p "qounters++.qpkg"
+```
+
+Then, in this folder:
+
+```bash
+qpm2 ndk resolve -d
 ```
 
 ```bash
-qpm s qmod
+qpm2 restore
 ```
 
-This writes `QountersQounts.qmod`. `scripts/fetch-qounters.sh` downloads the Qounters++ 1.1.5 headers and library from its GitHub release, because the qpm package for that version has a broken library link.
+```bash
+qpm2 qmod zip
+```
+
+This writes `QountersQounts.qmod`.
 
 ## CI
 
-- `ci.yml`: checks the JSON and shell scripts, builds the mod, checks that every Qounters++/MetaCore/BSML symbol it uses exists, and packages the qmod.
-- `build-qmod.yml`: builds the `.qmod` on `main`, on `v*` tags and on manual runs, and uploads it as an artifact. On a tag, it also attaches the qmod to the GitHub release.
+`ci.yml` checks the JSON files and tests the rank math. It doesn't build the mod, since Qounters++ 1.2.0 can't be downloaded.

@@ -1,13 +1,13 @@
 #include <optional>
 
-#include "bsml/shared/BSML-Lite.hpp"
-#include "conditional-dependencies/shared/main.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "conditional-dependencies/main.hpp"
 #include "main.hpp"
-#include "metacore/shared/events.hpp"
-#include "metacore/shared/internals.hpp"
-#include "metacore/shared/stats.hpp"
-#include "qounters++/shared/api.hpp"
-#include "qounters++/shared/events.hpp"
+#include "metacore-bs/events.hpp"
+#include "metacore-bs/internals.hpp"
+#include "metacore-bs/stats.hpp"
+#include "qounters++/api.hpp"
+#include "qounters++/events.hpp"
 
 using namespace QountersQounts;
 

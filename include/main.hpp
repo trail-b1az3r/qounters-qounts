@@ -1,7 +1,7 @@
 #pragma once
 
-#include "beatsaber-hook/shared/utils/logging.hpp"
-#include "rapidjson-macros/shared/macros.hpp"
+#include "beatsaber-hook/utils.hpp"
+#include "rapidjson-macros/macros.hpp"
 
 static constexpr auto logger = Paper::ConstLoggerContext(MOD_ID);
 

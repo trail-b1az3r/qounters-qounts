@@ -1,22 +1,22 @@
 {
   "$schema": "https://raw.githubusercontent.com/Lauriethefish/QuestPatcher.QMod/main/QuestPatcher.QMod/Resources/qmod.schema.json",
   "_QPVersion": "0.1.1",
-  "name": "${mod_name}",
+  "name": "Qounters Qounts",
   "id": "${mod_id}",
   "author": "trail-b1az3r",
+  "modloader": "Scotland2",
   "version": "${version}",
-  "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.40.8_7379",
+  "packageId": "${game_id}",
+  "packageVersion": "${game_version}",
   "description": "Extra Qounters++ qounters: live PP for BeatLeader, ScoreSaber and HighSaber, map ranks, session play timer, and a stacked map object graph.",
   "dependencies": [
     {
       "id": "qounters++",
-      "version": "^1.1.5",
-      "downloadIfMissing": "https://github.com/Metalit/Qounters/releases/download/v1.1.5/Qounters++.qmod"
+      "version": "^1.2.0"
     }
   ],
   "modFiles": [],
-  "lateModFiles": ["${binary}"],
+  "lateModFiles": ["libqounters-qounts.so"],
   "libraryFiles": [],
   "fileCopies": []
 }
